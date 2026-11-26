@@ -18,7 +18,7 @@ export default function PwaSetup() {
     <p><strong>Android:</strong> Choose Install app or Add to Home screen in your browser menu.</p>
     {prompt&&<button type="button" className="button secondary" onClick={install}>Install app</button>}
     <p>Open Chip In from its new icon, sign in, then go to Notifications and enable phone notifications. iPhone notifications require iOS 16.4 or later.</p>
-    <p>A sticker may open Safari instead of the installed app. If Safari is not signed in, use Copy chip link on the chip page, then open your signed-in app and choose Overview → Open a chip link. Configured chores log automatically once opened in your signed-in app.</p>
+    <p>A sticker may open Safari instead of the installed app. Safari private tabs and the installed app can have separate sign-ins. Configured chores log automatically when opened while signed in.</p>
     {error&&<p role="alert">{error}</p>}
   </div>}</div>
 }
