@@ -1,3 +1,4 @@
+import { sessionPreferences } from '../browser-storage'
 import {PokerRewardDrop} from './PokerChips'
 import {useEffect,useRef,useState} from 'react'
 import {rpc} from '../api'
@@ -7,7 +8,7 @@ import {CALENDAR_STICKERS,calendarSticker} from './stickers'
 import './unexpected-chore.css'
 
 export default function UnexpectedChore({household,userId,onLogged,onDone}){
- const key=unexpectedRequestKey(household.id,userId),request=useRef(readUnexpectedRequest(sessionStorage,key)),mounted=useRef(true),inFlight=useRef(false)
+ const key=unexpectedRequestKey(household.id,userId),request=useRef(readUnexpectedRequest(sessionPreferences,key)),mounted=useRef(true),inFlight=useRef(false)
  const [description,setDescription]=useState(request.current?.description||''),[wheel,setWheel]=useState(request.current?.wheel||'standard'),[phase,setPhase]=useState('ready'),[error,setError]=useState(''),[result,setResult]=useState(null),[rotation,setRotation]=useState(0)
  const reducedMotion=useRef(window.matchMedia('(prefers-reduced-motion: reduce)').matches),settings=wheelSettings(household)
  const outcome=result?.unexpected_reward,sticker=outcome?outcome.type==='sticker':household.reward_scheme==='stars'
@@ -17,7 +18,7 @@ export default function UnexpectedChore({household,userId,onLogged,onDone}){
  async function submit(e){
   e?.preventDefault();if(inFlight.current)return;setError('')
   try{
-   if(!request.current){request.current={requestId:crypto.randomUUID(),description:cleanUnexpectedDescription(description),wheel};try{sessionStorage.setItem(key,JSON.stringify(request.current))}catch{}}
+   if(!request.current){request.current={requestId:crypto.randomUUID(),description:cleanUnexpectedDescription(description),wheel};try{sessionPreferences.setItem(key,JSON.stringify(request.current))}catch{}}
    inFlight.current=true;setPhase('saving')
    const completion=await rpc('log_unexpected_chore_wheel',{p_household:household.id,p_description:request.current.description,p_request:request.current.requestId,p_wheel:request.current.wheel||'standard'})
    const snapshot=completion.unexpected_reward,stop=wheelRotation(snapshot?.index??completion.points,snapshot?.options?.length||4)
@@ -25,7 +26,7 @@ export default function UnexpectedChore({household,userId,onLogged,onDone}){
    Promise.resolve(onLogged(completion)).catch(()=>{})
   }catch(e){if(mounted.current){setError(e.message||'Could not log this chore. Retry to retrieve the same roll.');setPhase('ready')}}finally{inFlight.current=false}
  }
- function done(){try{sessionStorage.removeItem(key)}catch{}onDone()}
+ function done(){try{sessionPreferences.removeItem(key)}catch{}onDone()}
  const locked=phase!=='ready'||Boolean(request.current),types=WHEEL_TYPES.filter(([id])=>settings[id].enabled||id===request.current?.wheel)
  const colors=['#8e536e','#3b877b','#547fa8','#b08a3c','#9b4b8e','#367e9b']
  const gradient='conic-gradient(from '+(-180/count)+'deg,'+options.map((_,i)=>colors[i%colors.length]+' '+i*360/count+'deg '+(i+1)*360/count+'deg').join(',')+')'

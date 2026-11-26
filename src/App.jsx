@@ -1,3 +1,5 @@
+import {ChipLinkHandoff,OpenChipLink} from './stickers/ChipLinkHandoff'
+import { localPreferences, sessionPreferences } from './browser-storage'
 import {randomChoresAvailable} from './rewards/wheel-settings'
 import {manualRequest,clearManualRequest} from './stickers/manual-request'
 import RewardCelebration from './stickers/RewardCelebration'
@@ -76,9 +78,9 @@ function scanRequest(token,userId) {
   if(!isNative)return webScanRequest(token,userId)
   const key = `dishes-scan:${token}`
   try {
-    const saved = JSON.parse(sessionStorage.getItem(key) || 'null')
+    const saved = JSON.parse(sessionPreferences.getItem(key) || 'null')
     if (saved && Date.now()-saved.time<30000) return saved.id
-    const id = crypto.randomUUID(); sessionStorage.setItem(key, JSON.stringify({ id, time:Date.now() })); return id
+    const id = crypto.randomUUID(); sessionPreferences.setItem(key, JSON.stringify({ id, time:Date.now() })); return id
   } catch { return crypto.randomUUID() }
 }
 
@@ -168,7 +170,7 @@ export default function App() {
   const scanConfigure=useRef(false),scanTarget=useRef(null)
   const accessUser=useRef(null);accessUser.current=session?.user.id
   const activeHouse=houses.find(h=>h.id===houseId), me=members.find(m=>m.user_id===session?.user.id), owner=isHouseholdAdmin(me)
-  const storedTheme=activeHouse?.theme||localStorage.getItem('dishes-theme')
+  const storedTheme=activeHouse?.theme||localPreferences.getItem('dishes-theme')
   const theme=storedTheme?themeFor(storedTheme):NEUTRAL_THEME
   const reward=rewardFor(activeHouse?.reward_scheme)
   const requestVersion=useRef(0), scanned=useRef(''), scanner=useRef(null)
@@ -197,12 +199,12 @@ export default function App() {
   },[session?.user.id,route.completion,notify])
   useEffect(()=>{const id=session?.user.id;setPlatformAdmin(null);if(!id)return;rpc('is_platform_admin').then(value=>{if(accessUser.current===id)setPlatformAdmin(Boolean(value))}).catch(()=>{if(accessUser.current===id)setPlatformAdmin(false)})},[session?.user.id])
 
-  useEffect(()=>{setNativeBarStyle(theme.id);if(activeHouse?.theme)localStorage.setItem('dishes-theme',activeHouse.theme);document.title='Chip In';document.querySelector('meta[name=theme-color]')?.setAttribute('content',theme.id==='wizard'?'#111419':theme.colors[0])},[theme.id,activeHouse?.theme])
+  useEffect(()=>{setNativeBarStyle(theme.id);if(activeHouse?.theme)localPreferences.setItem('dishes-theme',activeHouse.theme);document.title='Chip In';document.querySelector('meta[name=theme-color]')?.setAttribute('content',theme.id==='wizard'?'#111419':theme.colors[0])},[theme.id,activeHouse?.theme])
 
   const loadHouses=useCallback(async preferred=>{
     const userId=accessUser.current;if(!userId)return []
     const rows=await api.households();if(accessUser.current!==userId)return [];setHouses(rows);setHousesReady(true)
-    const saved=preferred||route.household||localStorage.getItem('dishes-household')
+    const saved=preferred||route.household||localPreferences.getItem('dishes-household')
     setHouseId(previous=>rows.some(h=>h.id===saved)?saved:rows.some(h=>h.id===previous)?previous:rows[0]?.id||'')
     return rows
   },[route.household])
@@ -231,7 +233,7 @@ export default function App() {
   useEffect(()=>{
     setWeeklyScores([]);setScheduleRows([]);setTags([]);setMembers([]);setTeams([]);setBindings([]);setReleaseRequests([]);setDashboard(null)
     if(!houseId||!session)return
-    localStorage.setItem('dishes-household',houseId);setLoading(true)
+    localPreferences.setItem('dishes-household',houseId);setLoading(true)
     refresh().catch(e=>{setLoading(false);notify(e.message,true)})
     const channel=supabase.channel(`household:${houseId}:${session.user.id}`)
     let timer
@@ -276,8 +278,8 @@ export default function App() {
     if(mode==='join')notify('You joined the household.')
     setModal(null);setView(mode==='create'?'chores':'dashboard')
     const url=new URL(location.href);url.searchParams.delete('invite')
-    const pending=sessionStorage.getItem('dishes-tag-setup')
-    if(mode==='create'&&uuid(pending)){url.searchParams.set('tag',pending);sessionStorage.removeItem('dishes-tag-setup');scanned.current=''}
+    const pending=sessionPreferences.getItem('dishes-tag-setup')
+    if(mode==='create'&&uuid(pending)){url.searchParams.set('tag',pending);sessionPreferences.removeItem('dishes-tag-setup');scanned.current=''}
     history.replaceState(null,'',url);setRoute(readRoute())
   },mode==='create'?'Your household is ready. Scan preloaded stickers to assign your chores.':undefined)}
   async function saveTag(parameters){await perform(async()=>{await rpc('save_chore_rewards',parameters);await refresh();closeModal()},'Chore settings saved.')}
@@ -298,22 +300,22 @@ export default function App() {
   async function doChore(tag){
     const userId=session?.user.id;if(!userId||manualInFlight.current||busy)return
     manualInFlight.current=true;setBusy(true)
-    const key=userId+':'+tag.id,request=manualRequests.current.get(key)||manualRequest(sessionStorage,userId,tag.id)
+    const key=userId+':'+tag.id,request=manualRequests.current.get(key)||manualRequest(sessionPreferences,userId,tag.id)
     manualRequests.current.set(key,request)
     try{
       const completion=await rpc('complete_chore_by_id',{p_chore:tag.id,p_request:request})
       if(accessUser.current!==userId)return
-      manualRequests.current.delete(key);clearManualRequest(sessionStorage,userId,tag.id)
+      manualRequests.current.delete(key);clearManualRequest(sessionPreferences,userId,tag.id)
       setManualDetailsPending(false);setModal({type:'manualCompletion',completion})
       await refresh()
     }catch(e){if(accessUser.current===userId)notify(e.message,true)}finally{manualInFlight.current=false;setBusy(false)}
   }
   async function logCurrentScan(){const userId=session?.user.id;setBusy(true);try{const completion=await rpc('complete_chore',{p_token:route.tag,p_request:scanRequest(route.tag,session.user.id)});if(accessUser.current!==userId)return;setScanState(previous=>({...previous,error:'',completion}));setHouseId(completion.household_id)}catch(e){setScanState(previous=>({...previous,error:e.message}))}finally{setBusy(false)}}
-  function tagHouseholds(){if(route.tag)sessionStorage.setItem('dishes-tag-setup',route.tag);finishScan();setView('household')}
+  function tagHouseholds(){if(route.tag)sessionPreferences.setItem('dishes-tag-setup',route.tag);finishScan();setView('household')}
   const currentScan=scanState?.identity===((session?.user.id||'public')+':'+route.tag+':'+scanConfigure.current)?scanState:null
   const weeklyHouse=houses.find(h=>h.id===(currentScan?.info?.member?currentScan.info.household_id:houseId))
   const weeklyCelebration=session&&weeklyHouse?<WeeklyCelebration key={weeklyHouse.id+session.user.id} household={weeklyHouse} enabled={!tutorialOpen&&!modal&&!busy&&(!route.tag||Boolean(currentScan&&!currentScan.loading))&&view!=='workshop'} renderDialog={props=><Modal {...props}/>} onCasino={result=>{if(route.tag)finishScan();setHouseId(result.household_id);setCasinoVisit(n=>n+1);setView('dashboard')}} onInspect={result=>{if(route.tag)finishScan();setHouseId(result.household_id);setWeeklyFocus(result);setView('household')}}/>:null
-  if(route.tag&&!tagAuthMode&&!session&&scanAction(currentScan?.info,{signedIn:false})==='welcome')return <Suspense fallback={<p role="status" style={{padding:30}}>Opening Chip In…</p>}><StickerWelcome appHref={tagLink(route.tag)} onOpenApp={()=>setTagAuthMode('login')}/></Suspense>
+  if(route.tag&&!tagAuthMode&&!session&&scanAction(currentScan?.info,{signedIn:false})==='welcome')return <Suspense fallback={<p role="status" style={{padding:30}}>Opening Chip In…</p>}><StickerWelcome appHref={tagLink(route.tag)} onOpenApp={()=>setTagAuthMode('login')} scanHelp={<ChipLinkHandoff token={route.tag}/>}/></Suspense>
   if(route.tag&&(!tagAuthMode||session))return <TagScanPage key={(session?.user.id||'public')+route.tag} token={route.tag} info={currentScan?.info} loading={!currentScan||currentScan.loading} error={currentScan?.error} completion={currentScan?.completion} session={session} houses={houses} configure={scanConfigure.current} initialTarget={scanTarget.current} busy={busy} onDone={finishScan} onSignIn={setTagAuthMode} onHouseholds={tagHouseholds} onChores={()=>{setPendingSticker(route.tag);finishScan();setView('chores')}} onLog={logCurrentScan} weeklyCelebration={weeklyCelebration} onSaved={updated=>setScanState(previous=>previous?.completion?.id===updated.id?{...previous,completion:updated}:previous)} renderTagForm={props=><TagForm {...props}/>} onClaimed={async id=>{await loadHouses(id);finishScan();setView('chores');notify('Sticker claimed and configured. No writing is needed.')}} onSaveConfiguration={async params=>{await rpc('save_chore_rewards',params);finishScan();notify('Chore configuration saved.')}}/>
   if(!session)return <>{route.tag&&<div className="tag-auth-banner"><span>Your sticker will be here after sign-in.</span><button className="text-button" onClick={()=>setTagAuthMode(null)}>Back to sticker</button></div>}<Auth initialMode={tagAuthMode||'login'} onMessage={notify} invite={route.invite} theme={theme}/>{toast&&<Toast toast={toast} onClose={()=>setToast(null)}/>}</>
   const unread=notifications.filter(n=>!n.read_at).length
@@ -336,6 +338,7 @@ export default function App() {
     {route.invite&&<div className="banner"><span>Joining your invited household…</span><button className="text-button" onClick={()=>setModal({type:'household'})}>Join this household →</button></div>}
     {view==='dashboard'&&<>
       <div className="page-heading"><div><h1>Dashboard</h1></div></div>
+      <OpenChipLink onOpen={token=>{history.pushState(null,'',tagLink(token));window.dispatchEvent(new PopStateEvent('popstate'))}}/>
       <AssignedChores rows={scheduleRows} loading={loading} onOpen={(frequency,title)=>setModal({type:'assignedChores',frequency,title})}/><div data-tour="rewards"><RewardDashboard key={houseId+reward.id} household={activeHouse} theme={theme} teams={teams} scores={dashboard?.scores||[]} members={members} currentUser={session.user.id} loading={loading} revision={dashboard} householdPoints={dashboard?.week_points} onChoose={()=>setModal({type:'sorting'})}/><Casino key={houseId+session.user.id} household={activeHouse} members={members} currentUser={session.user.id} revision={dashboard} visitToken={casinoVisit} onChanged={()=>refresh().catch(e=>notify(e.message,true))}/></div><div className="stats-grid" data-tour="totals"><Stat onOpen={()=>openChoreHistory('personalToday','Your chores today')} label="Your chores today" value={dashboard?.personal_today?.chores??(dashboard?0:'—')} secondaryValue={dashboard?rewardValue(reward,dashboard.personal_today):'—'} secondaryLabel={!['stars','adventure'].includes(reward.id)?'Points today':reward.id==='stars'?'Gold stars today':'Chores recorded today'} icon="check" color="lime"/><Stat onOpen={()=>openChoreHistory('household',!['stars','adventure'].includes(reward.id)?'Household points':reward.id==='stars'?'Household stickers':'Household chores')} label={!['stars','adventure'].includes(reward.id)?'Household points':reward.id==='stars'?'Household stickers':'Household chores'} value={!['stars','adventure'].includes(reward.id)?(dashboard?.week_points??'—'):(dashboard?.week_count??dashboard?.scores?.reduce((n,m)=>n+Number(m.chores),0)??'—')} icon="trophy" color="peach"/><Stat onOpen={()=>openChoreHistory('otherTeams',otherScoreTitle)} label={otherScoreTitle} value={dashboard?otherTeamScore:'—'} icon="users" color="lavender"/></div>
       <section className="panel trophy-gallery"><div className="trophy-gallery-heading"><h2>Trophy cases</h2><span className="pill">Collectibles</span></div>{loading&&!weeklyScores.length?<p role="status">Opening trophy cases…</p>:<TrophyCaseGrid entries={weeklyScores} mode={reward.id} householdId={houseId} preferredId={teamsEnabled(activeHouse)&&myTeamId?myTeamId:session.user.id}/>}</section>
       <div className="lower-grid"><section className="panel" data-tour="activity"><div className="panel-heading"><div><h2>Recent activity</h2></div><button className="text-button" onClick={()=>setView('notifications')}>View updates →</button></div><Activity onInspect={completion=>setModal({type:'completionDetails',completion})} reward={reward} items={dashboard?.activity?.slice(0,5)||[]} timezone={activeHouse?.timezone}/></section><section className="panel"><div className="panel-heading"><div><h2>Assigned to anyone</h2></div><button className="text-button" onClick={()=>setView('chores')}>View all →</button></div>{todaysTags.slice(0,4).map(t=><div className="today-row" key={t.id}><span className="chore-symbol"><Icon name="tag" size={18}/></span><div><strong>{t.chore}</strong><small>{t.location||'Around the house'}</small></div><span className={`pill ${dailyCount(t)>=t.daily_limit?'done':''}`}>{t.done}/{t.daily_limit} this {frequencyLabel(t)}</span></div>)}{!todaysTags.length&&<p className="empty-inline">No chores assigned to anyone are available right now.</p>}</section></div>
@@ -351,7 +354,7 @@ export default function App() {
     <div className="feedback-entry app-help-actions" data-tour="help"><button className="text-button" onClick={()=>setModal({type:'feedback'})}>Feedback, ideas & bug reports</button><button className="text-button" disabled={!activeHouse||loading||busy||view==='workshop'} onClick={()=>setTutorialReplay(n=>n+1)}>Replay tutorial</button></div>
     </main></div><nav className="mobile-nav" style={{'--nav-count':nav.length}} aria-label="Mobile navigation">{nav.map(([key,icon,label])=><button key={key} data-tour-nav={key} onClick={()=>setView(key)} className={view===key?'active':''} aria-label={label}><Icon name={icon}/><span>{key==='chores'?'Chores':key==='household'?'Household':key==='notifications'?'Updates':key==='workshop'?'Workshop':key==='community'?'Leaderboard':'Overview'}</span>{key==='notifications'&&unread>0&&<i/>}</button>)}</nav>
     <HouseholdTutorial userId={session.user.id} household={activeHouse} admin={owner} platformAdmin={Boolean(platformAdmin)} hasChores={tags.length>0} ready={Boolean(activeHouse&&me&&platformAdmin!==null&&!loading&&!busy&&!modal&&!route.tag&&!route.invite&&!route.completion&&!recovery)} canStart={view!=='workshop'} replayToken={tutorialReplay} view={view} onViewChange={setView} onActiveChange={setTutorialOpen}/>
-    {modal?.type==='deleteHousehold'&&owner&&modal.household.id===houseId&&<Modal title="Delete household?" onClose={busy?()=>{}:closeModal}><DeleteHousehold key={houseId} household={modal.household} busy={busy} onCancel={closeModal} onDelete={confirmation=>perform(async()=>{await rpc('delete_household',{p_household:modal.household.id,p_confirmation:confirmation});closeModal();setTags([]);setMembers([]);setTeams([]);setDashboard(null);setBindings([]);setReleaseRequests([]);setNotifications([]);localStorage.removeItem('dishes-household');await loadHouses();setView('dashboard')},'Household deleted. Its stickers are available to claim again.')}/></Modal>}
+    {modal?.type==='deleteHousehold'&&owner&&modal.household.id===houseId&&<Modal title="Delete household?" onClose={busy?()=>{}:closeModal}><DeleteHousehold key={houseId} household={modal.household} busy={busy} onCancel={closeModal} onDelete={confirmation=>perform(async()=>{await rpc('delete_household',{p_household:modal.household.id,p_confirmation:confirmation});closeModal();setTags([]);setMembers([]);setTeams([]);setDashboard(null);setBindings([]);setReleaseRequests([]);setNotifications([]);localPreferences.removeItem('dishes-household');await loadHouses();setView('dashboard')},'Household deleted. Its stickers are available to claim again.')}/></Modal>}
     {modal?.type==='assignedChores'&&<Modal title={chorePeriodView(scheduleRows,modal.frequency).title} onClose={closeModal}><AssignedChoreList rows={chorePeriodView(scheduleRows,modal.frequency).chores} reward={reward}/></Modal>}
     {modal?.type==='choreHistory'&&<Modal title={modal.title} onClose={closeModal} wide><ChoreHistory key={session.user.id+modal.selection.householdId} selection={modal.selection} members={members} reward={reward}/></Modal>}
     {modal?.type==='feedback'&&<Modal title="Send feedback" onClose={closeModal}><FeedbackForm household={activeHouse} screen={view} onDone={closeModal}/></Modal>}

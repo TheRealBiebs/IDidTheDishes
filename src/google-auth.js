@@ -1,3 +1,4 @@
+import { sessionPreferences } from './browser-storage'
 import { supabase, supabasePublicConfig } from './supabase'
 import { authRedirectUrl, isNative } from './native'
 import { Browser } from '@capacitor/browser'
@@ -20,20 +21,20 @@ export async function signInWithGoogle() {
   const query = new URLSearchParams()
   for (const key of allowed) if (isUuid(current.searchParams.get(key))) query.set(key, current.searchParams.get(key))
   if (current.searchParams.get('view') === 'notifications') query.set('view', 'notifications')
-  sessionStorage.setItem(pendingKey, JSON.stringify({ time: Date.now(), query: query.toString() }))
+  sessionPreferences.setItem(pendingKey, JSON.stringify({ time: Date.now(), query: query.toString() }))
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
     options: { redirectTo: authRedirectUrl(), skipBrowserRedirect: isNative, queryParams: { prompt: 'select_account' } },
   })
-  if (error) { sessionStorage.removeItem(pendingKey); throw error }
+  if (error) { sessionPreferences.removeItem(pendingKey); throw error }
   if (isNative) await Browser.open({ url: data.url })
 }
 
 export function restoreGoogleDestination() {
   let pending
   try {
-    pending = JSON.parse(sessionStorage.getItem(pendingKey) || 'null')
-    sessionStorage.removeItem(pendingKey)
+    pending = JSON.parse(sessionPreferences.getItem(pendingKey) || 'null')
+    sessionPreferences.removeItem(pendingKey)
   } catch { return false }
   if (!pending || !Number.isFinite(pending.time) || Date.now() - pending.time > 15 * 60 * 1000) return false
   const query = new URLSearchParams(pending.query)

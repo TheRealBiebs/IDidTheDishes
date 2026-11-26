@@ -1,3 +1,4 @@
+import { sessionPreferences } from '../../browser-storage'
 import {createPortal} from 'react-dom'
 import {useEffect,useRef,useState} from 'react'
 import {rpc} from '../../api'
@@ -10,7 +11,7 @@ export default function Casino({household,members=[],currentUser,revision,onChan
  const [data,setData]=useState(null),[open,setOpen]=useState(false),[screen,setScreen]=useState('lobby'),[error,setError]=useState(''),[busy,setBusy]=useState(false),[pending,setPending]=useState(null),[bankAmount,setBankAmount]=useState(''),[notice,setNotice]=useState(''),[lastGame,setLastGame]=useState(null),[retry,setRetry]=useState(0)
  const locking=useRef(false),alive=useRef(true),dialog=useRef(null),visited=useRef(0),changed=useRef(onChanged);changed.current=onChanged
  const key=pendingCasinoKey(household.id,currentUser),wallet=data?.wallet||emptyWallet,enabled=household.reward_scheme==='poker',active=data?.active_game,blocked=busy||Boolean(pending)
- useEffect(()=>{alive.current=true;try{const value=JSON.parse(sessionStorage.getItem(key));if(value)setPending(value)}catch{}return()=>{alive.current=false}},[key])
+ useEffect(()=>{alive.current=true;try{const value=JSON.parse(sessionPreferences.getItem(key));if(value)setPending(value)}catch{}return()=>{alive.current=false}},[key])
  useEffect(()=>{let valid=true;rpc('casino_dashboard',{p_household:household.id}).then(d=>{if(valid&&!locking.current)setData(d)}).catch(e=>{if(valid)setError(e.message)});return()=>{valid=false}},[household.id,revision,retry])
  useEffect(()=>{const refresh=()=>{if(!document.hidden)setRetry(n=>n+1)};document.addEventListener('visibilitychange',refresh);return()=>document.removeEventListener('visibilitychange',refresh)},[])
  useEffect(()=>{if(visitToken&&visited.current!==visitToken){visited.current=visitToken;setOpen(true)}},[visitToken])
@@ -19,7 +20,7 @@ export default function Casino({household,members=[],currentUser,revision,onChan
  async function command(action,amount=0,details={},recover=null){
   if(locking.current||pending&&!recover)return null;locking.current=true;setBusy(true);setError('');setNotice('')
   const request=recover||{p_household:household.id,p_action:action,p_amount:amount,p_details:details,p_request:crypto.randomUUID()}
-  try{try{sessionStorage.setItem(key,JSON.stringify(request))}catch{}setPending(request);const result=await rpc('casino_command',request);if(!alive.current)return null;try{sessionStorage.removeItem(key)}catch{}setPending(null);setData(d=>({...d,wallet:result.wallet,active_game:result.game?(result.game.state==='active'?result.game:null):d?.active_game}));if(result.game)setLastGame(result.game);if(result.banked){setNotice(result.banked+' chips permanently banked.');setBankAmount('')}changed.current?.();setRetry(n=>n+1);return result}catch(e){if(!alive.current)return null;if(/^[0-9A-Z]{5}$/.test(e.code||'')&&!String(e.code).startsWith('PGRST')){sessionStorage.removeItem(key);setPending(null);setError(e.message);setRetry(n=>n+1)}else{setError('Connection interrupted. Retry the saved action to recover its result; your wager will not be placed twice.')}}finally{locking.current=false;if(alive.current)setBusy(false)}return null
+  try{try{sessionPreferences.setItem(key,JSON.stringify(request))}catch{}setPending(request);const result=await rpc('casino_command',request);if(!alive.current)return null;try{sessionPreferences.removeItem(key)}catch{}setPending(null);setData(d=>({...d,wallet:result.wallet,active_game:result.game?(result.game.state==='active'?result.game:null):d?.active_game}));if(result.game)setLastGame(result.game);if(result.banked){setNotice(result.banked+' chips permanently banked.');setBankAmount('')}changed.current?.();setRetry(n=>n+1);return result}catch(e){if(!alive.current)return null;if(/^[0-9A-Z]{5}$/.test(e.code||'')&&!String(e.code).startsWith('PGRST')){sessionPreferences.removeItem(key);setPending(null);setError(e.message);setRetry(n=>n+1)}else{setError('Connection interrupted. Retry the saved action to recover its result; your wager will not be placed twice.')}}finally{locking.current=false;if(alive.current)setBusy(false)}return null
  }
  async function recover(){const result=await command(null,0,{},pending);if(result?.game){setScreen(result.game.kind);setOpen(true)}}
  const show=open||enabled||wallet.available>0||wallet.adjustment_due>0||active||pending
