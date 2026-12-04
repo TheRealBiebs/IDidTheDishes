@@ -45,7 +45,7 @@ export function TrophyCaseGrid({entries=[],mode='points',compact=false,household
 }
 function trophyTitle(item){if(item.kind==='poker_bank')return (item.name?item.name+'’s ':'')+'banked chips';if(item.kind==='glass_sticker')return glassSticker(item.design)[1]+' sticker';return item.cat_name||(trophyKind(item.mode)==='cats'?catType(item.cat_type)[0]+' cat':'House Cup')}
 function trophySummary(item){if(item.kind==='poker_bank')return Number(item.bank_total).toLocaleString()+' chips permanently banked · Last deposit '+item.won_on;if(item.kind==='glass_sticker')return [item.won_on?'Won '+item.won_on:'',item.week_start?'Week of '+item.week_start:'','Stickers on all 7 days',item.chores!=null?item.chores+' chores':''].filter(Boolean).join(' · ');return [item.won_on?'Won '+item.won_on:'Award date unavailable',item.week_start?'Week of '+item.week_start:'',item.points!=null?item.points+' points':'',item.chores!=null?item.chores+' chores':'',item.personal_points!=null?'Your points: '+item.personal_points:'',item.satisfied_days!=null?item.satisfied_days+' satisfied days':''].filter(Boolean).join(' · ')}
-function TrophyArt({kind,palette,appearance={}}){
+export function TrophyArt({kind,palette,appearance={}}){
  if(kind==='cats')return <CatArt type={appearance.cat_type??0} sleeping small/>
  const gold=`url(#${palette}-gold)`,fur=`url(#${palette}-cat)`
  return <svg viewBox="0 2 64 67" preserveAspectRatio="none" className={`trophy-art trophy-art-${kind}`} aria-hidden="true">

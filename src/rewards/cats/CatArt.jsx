@@ -3,7 +3,7 @@ export default function CatArt({type=0,sleeping=false,pose='',label,small=false}
  const [breed,fur,mark,pattern]=catType(type),asleep=sleeping||pose==='sleep',ears=pattern==='fold'
  return <svg viewBox={small?"0 0 200 145":"0 0 200 160"} preserveAspectRatio={small?"none":undefined} className={`companion-cat cat-pose-${pose||'idle'} ${small?'cat-small trophy-art':''}`} role={label?'img':undefined} aria-label={label||undefined} aria-hidden={!label}>
   <ellipse cx="101" cy="144" rx="74" ry="10" fill="#75586c" opacity=".16"/>
-  <g className="cat-body"><path d="M151 110q42-43 31-61-7-10-13 1-6 13 5 20 4 14-22 24" fill="none" stroke={fur} strokeWidth="17" strokeLinecap="round"/>
+  <g className="cat-body"><g className="cat-torso" transform={pose==='eat-floor'?'translate(22 -3)':undefined}><path d="M151 110q42-43 31-61-7-10-13 1-6 13 5 20 4 14-22 24" fill="none" stroke={fur} strokeWidth="17" strokeLinecap="round"/>
   <ellipse cx="112" cy="107" rx="55" ry="35" fill={fur}/>
   {pattern==='longhair'&&<path d="m57 97-12 5 12 6-8 9 13-1-4 13 15-5 4 15 10-10 12 11 7-12 13 10 9-12 12 9 4-14 15 3-6-13" fill={fur}/>}
   {['stripes','longhair'].includes(pattern)&&<g stroke={mark} strokeWidth="6" strokeLinecap="round" opacity=".6"><path d="m99 78-3 15m20-17-2 14m19-9-5 13m18 0-9 9"/></g>}
@@ -11,7 +11,7 @@ export default function CatArt({type=0,sleeping=false,pose='',label,small=false}
   {pattern==='spots'&&<g fill={mark} opacity=".75">{[[100,88],[123,90],[142,105],[110,112],[130,123],[86,119]].map(([x,y])=><ellipse key={x} cx={x} cy={y} rx="5" ry="4"/>)}</g>}
   {pattern==='tuxedo'&&<ellipse cx="87" cy="116" rx="18" ry="24" fill={mark}/>}
   <ellipse cx="82" cy="134" rx="17" ry="8" fill={pattern==='points'?mark:fur}/><ellipse cx="118" cy="137" rx="18" ry="8" fill={fur}/>
-  <g className="cat-head"><path d={ears?'m39 67-5-20 24 4 30-1 15 16':'m37 66-4-39 29 23 21-1 27-21-3 40'} fill={fur} stroke={pattern==='hairless'?mark:fur} strokeWidth="4" strokeLinejoin="round"/>
+  </g><g className="cat-head"><path d={ears?'m39 67-5-20 24 4 30-1 15 16':'m37 66-4-39 29 23 21-1 27-21-3 40'} fill={fur} stroke={pattern==='hairless'?mark:fur} strokeWidth="4" strokeLinejoin="round"/>
   <path d={ears?'m38 48 15 4-11 9m47-9 12 10-15-3':'m39 37 4 23 14-7m31 1 16-17-3 23'} fill="#d39ca4"/>
   <ellipse cx="71" cy="81" rx="41" ry="34" fill={pattern==='points'?mark:fur}/>
   {pattern==='calico'&&<path d="M70 48q-35-1-40 29l24 5 19-18Z" fill={mark}/>}
