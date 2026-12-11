@@ -44,6 +44,6 @@ export default function Welcome({appHref=app,onOpenApp}){
    ].map(([n,title,copy])=><article key={n} data-mk-reveal><span>{n}</span><h3>{title}</h3><p>{copy}</p></article>)}</div><div className="mk-setup-actions"><Link href={appHref}>Open Chip In <Arrow/></Link></div>
 
    </div></section>
-  </main><footer className="mk-footer mk-wrap"><Logo href={appHref}/><p>Made for the people you share a home with.<br/><a href={root+'privacy.html'}>Privacy policy</a></p><a href={appHref}>Go to the app <Arrow/></a></footer>
+  </main><footer className="mk-footer mk-wrap"><Logo href={appHref}/><p>Made for the people you share a home with.<br/><a href={root+'privacy.html'}>Privacy policy</a> · <a href={root+'terms.html'}>Terms of service</a></p><a href={appHref}>Go to the app <Arrow/></a></footer>
  </div>
 }

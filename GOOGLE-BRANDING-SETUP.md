@@ -8,10 +8,10 @@ In the existing Google Cloud project that owns client `432211795895-2ntno6m6mllc
 | --- | --- |
 | App name | Chip In |
 | User support email | andrewpbieber@gmail.com |
-| Logo | public/icon-512.png |
+| Logo | https://chip-in.homes/icon-512.png (save the PNG and upload it) |
 | Application home page | https://chip-in.homes/?view=welcome |
 | Privacy policy | https://chip-in.homes/privacy.html |
-| Terms of service | Leave empty until a terms page has been prepared and published; do not enter an unavailable URL |
+| Terms of service | https://chip-in.homes/terms.html |
 | Authorized domain | chip-in.homes; retain provider domains already required by the existing client |
 | Developer contact | An address the app owner monitors |
 
