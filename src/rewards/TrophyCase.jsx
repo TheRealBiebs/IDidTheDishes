@@ -4,7 +4,7 @@ import {catType} from './cats/catalog'
 import CatArt from './cats/CatArt'
 import {TeamBadge} from '../HouseholdThemes'
 import {useId,useMemo,useState} from 'react'
-import {trophyKind,cabinetLayout} from './trophy-layout'
+import {trophyKind,cabinetLayout,displayTrophies} from './trophy-layout'
 import StickerArt from './glass-stickers/StickerArt'
 import PlaceSticker from './glass-stickers/PlaceSticker'
 import {glassSticker} from './glass-stickers/catalog'
@@ -14,7 +14,7 @@ export default function TrophyCase({name,wins=0,mode='points',color,trophies,app
  const [selected,setSelected]=useState(null),[placing,setPlacing]=useState(null),[positions,setPositions]=useState({})
  const display=useMemo(()=>{
   const rows=Array.isArray(trophies)?trophies:Array.from({length:Math.min(wins,75)},(_,i)=>({id:'legacy-'+i,mode}))
-  return rows.filter(t=>trophyKind(t.mode)==='poker'?t.kind==='poker_bank'&&Number(t.bank_total)>0:trophyKind(t.mode)==='stars'?t.kind==='glass_sticker':true).map((t,i)=>{const id=t.id||'display-'+i;return {...t,id,placement:positions[id]||t.placement}})
+  return displayTrophies(rows).map((t,i)=>{const id=t.id||'display-'+i;return {...t,id,placement:positions[id]||t.placement}})
  },[trophies,wins,mode,positions])
  const layout=useMemo(()=>cabinetLayout(display,{maxVisible:compact?45:75}),[display,compact]),kinds=[...new Set(display.map(t=>trophyKind(t.mode)))],kind=kinds.length===1&&kinds[0]!=='stars'?kinds[0]:'mixed'
  const palette='trophy-'+useId().replace(/[^a-zA-Z0-9_-]/g,''),current=display.find(t=>t.id===selected),placement=display.find(t=>t.id===placing)

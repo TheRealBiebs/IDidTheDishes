@@ -5,11 +5,13 @@ export const cabinetCell=(x,y,cabinet=DEFAULT_CABINET)=>!cabinet.hidden&&[[0,0],
 export const project=(x,y)=>({x:480+(x-y)*44,y:250+(x+y)*23})
 export const cellKey=(x,y)=>x+','+y
 export const inRoom=(x,y)=>Number.isInteger(x)&&Number.isInteger(y)&&x>=0&&y>=0&&x<ROOM_SIZE&&y<ROOM_SIZE
+export const cabinetWall=(x,y)=>inRoom(x,y)&&x<ROOM_SIZE-1&&y<ROOM_SIZE-1&&(x===0||y===0)
 export function openCells(items=[],cabinet=DEFAULT_CABINET){const occupied=new Set(items.map(i=>cellKey(i.x,i.y)));return Array.from({length:64},(_,i)=>({x:i%8,y:Math.floor(i/8)})).filter(p=>!cabinetCell(p.x,p.y,cabinet)&&!occupied.has(cellKey(p.x,p.y)))}
 export function placeRoomItem(layout,id,x,y){
  if(id==='cabinet'){
   const cabinet={...roomCabinet(layout),x,y,hidden:false}
   if(!inRoom(x,y)||x>=ROOM_SIZE-1||y>=ROOM_SIZE-1)throw Error('The trophy case needs room for its full footprint. Choose a column and row from 1 to 7.')
+  if(!cabinetWall(x,y))throw Error('Place the trophy case against either back wall (column 1 or row 1).')
   if(layout.items.some(i=>cabinetCell(i.x,i.y,cabinet)))throw Error('The trophy case would overlap furniture. Choose another spot.')
   return {...layout,cabinet}
  }

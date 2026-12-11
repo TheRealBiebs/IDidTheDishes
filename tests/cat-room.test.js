@@ -4,13 +4,13 @@ import {ROOM_CATALOG,STARTER_LAYOUT,STYLE_CATEGORIES} from '../src/rewards/cats/
 import {project,placeRoomItem,openCells,roomPath,roomCats,cabinetCell,roomCabinet,createRoomActors,advanceRoomActors,actorPosition} from '../src/rewards/cats/room/room-logic.js'
 
 test('a moved trophy case reserves its whole footprint and releases its old corner',()=>{
- const original=structuredClone(STARTER_LAYOUT),next=placeRoomItem(original,'cabinet',3,3)
+ const original=structuredClone(STARTER_LAYOUT),next=placeRoomItem(original,'cabinet',0,4)
  assert.deepEqual(roomCabinet(original),{x:0,y:0,hidden:false})
  assert.ok(openCells(next.items,next.cabinet).some(p=>p.x===0&&p.y===0))
- for(const [x,y] of [[3,3],[4,3],[3,4]])assert.throws(()=>placeRoomItem(next,'sofa-sage',x,y))
+ for(const [x,y] of [[0,4],[1,4],[0,5]])assert.throws(()=>placeRoomItem(next,'sofa-sage',x,y))
  assert.throws(()=>placeRoomItem(original,'cabinet',0,3)) // Footprint overlaps the box.
- for(const [x,y] of [[7,0],[0,7],[-1,2],[2.5,2]])assert.throws(()=>placeRoomItem(original,'cabinet',x,y))
- const path=roomPath({x:2,y:3},{x:5,y:3},next.items,next.cabinet)
+ for(const [x,y] of [[7,0],[0,7],[-1,2],[2.5,2],[3,3]])assert.throws(()=>placeRoomItem(original,'cabinet',x,y))
+ const path=roomPath({x:0,y:3},{x:0,y:6},next.items,next.cabinet)
  assert.ok(path.length);assert.ok(path.every(p=>!cabinetCell(p.x,p.y,next.cabinet)))
  assert.deepEqual(original,STARTER_LAYOUT)
 })
@@ -21,7 +21,7 @@ test('hiding a case frees its floor and restoring it cannot cover furniture',()=
  assert.ok(roomPath({x:0,y:0},{x:2,y:0},hidden.items,hidden.cabinet).length)
  const occupied=placeRoomItem(hidden,'sofa-sage',0,0)
  assert.throws(()=>placeRoomItem(occupied,'cabinet',0,0))
- const restored=placeRoomItem(occupied,'cabinet',4,4)
+ const restored=placeRoomItem(occupied,'cabinet',4,0)
  assert.equal(restored.cabinet.hidden,false)
  let actors=createRoomActors([{id:'cat',sleeping:false}],restored.items,restored.cabinet)
  for(let i=0;i<40;i++){

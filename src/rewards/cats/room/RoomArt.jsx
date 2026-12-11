@@ -2,7 +2,7 @@ import {roomItem} from './catalog'
 import {TrophyArt} from '../../TrophyCase'
 import ChipStackArt from '../../ChipStackArt'
 import StickerArt from '../../glass-stickers/StickerArt'
-import {chipPileParts,trophyKind} from '../../trophy-layout'
+import {cabinetLayout,roomTrophies,trophyKind} from '../../trophy-layout'
 
 export function Box({w=62,d=28,h=35,color='#b68e69',top='#e1ba91',side='#947457'}){return <g stroke="#584739" strokeOpacity=".12" strokeLinejoin="round"><path d={`M${-w/2},${-h-d/2} 0,${-h-d} ${w/2},${-h-d/2} 0,${-h}Z`} fill={top}/><path d={`M${-w/2},${-h-d/2} 0,${-h} 0,0 ${-w/2},${-d/2}Z`} fill={color}/><path d={`M0,${-h} ${w/2},${-h-d/2} ${w/2},${-d/2} 0,0Z`} fill={side}/></g>}
 
@@ -49,13 +49,26 @@ export function RoomObject({id,flip=false,layer='all'}){
  </g>
 }
 
-export function RoomCabinet({trophies=[],onOpen,palette,editing=false}){
- const awards=trophies.filter(t=>trophyKind(t.mode)!=='cats'&&(trophyKind(t.mode)!=='poker'||t.kind==='poker_bank'))
- return <g role="button" tabIndex={0} aria-label={editing?'Move trophy case':`Open trophy cabinet, ${awards.length} rewards`} onClick={onOpen} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onOpen?.()}}} className="room-cabinet-target"><title>{editing?'Move trophy case':'Open your trophy cabinet'}</title>
- <ellipse cy="3" rx="76" ry="23" fill="#655342" opacity=".12"/><path d="m-66-178 123 0 16-10-124 0Z" fill="#c79a68"/><path d="m57-178 16-10V-1L57 10Z" fill="#94714d"/><rect x="-66" y="-178" width="123" height="188" rx="6" fill="#bc986d"/><rect x="-58" y="-168" width="107" height="163" fill="#e0d2b6"/>
- {[-112,-58,-4].map((y,i)=><g key={y}><rect x="-58" y={y} width="107" height="5" fill="#ad895e"/>{awards.slice(i*3,i*3+3).map((t,j)=><g key={t.id||j} transform={`translate(${-51+j*35} ${y-43}) scale(.44)`}><svg width="68" height="76" viewBox="0 0 68 76" overflow="hidden">{t.kind==='poker_bank'?<svg x="15" y="15" width="38" height="60"><ChipStackArt {...chipPileParts(Number(t.bank_total||0)).parts[0]}/></svg>:t.kind==='glass_sticker'?<StickerArt design={t.design}/>:<TrophyArt kind={trophyKind(t.mode)} palette={palette} appearance={t}/>}</svg></g>)}</g>)}
- {!awards.length&&<text x="-4" y="-88" textAnchor="middle" fill="#8f7c62" fontSize="11">Your keepsakes</text>}
- <path d="M-4-168V-6" stroke="#b5966f" strokeWidth="2"/><rect x="-58" y="-168" width="107" height="163" fill="#f6ffff" opacity=".12"/><path d="m-54-165 36 0-38 117m67-119 30 0-38 119" fill="#fff" opacity=".14"/><circle cx="-11" cy="-83" r="2" fill="#a77d46"/><circle cx="3" cy="-83" r="2" fill="#a77d46"/>
- <path d="M-60 9v9m110-9v9" stroke="#9e784f" strokeWidth="6"/>
+
+export function RoomCabinet({trophies=[],onOpen,palette,editing=false,wall='left'}){
+ const awards=roomTrophies(trophies),layout=cabinetLayout(awards),left=wall==='left',slope=left?-23/44:23/44,ax=left?-55:-24.2,ay=left?58.65:17.25,depth=left?-28.6:28.6,W=84,H=144
+ const at=(x,y)=>[ax+x,ay+slope*x+y],points=rows=>rows.map(p=>p.join(',')).join(' '),a=at(0,-H),b=at(W,-H),c=at(left?0:W,0),d=at(left?0:W,-H)
+ return <g role="button" tabIndex={0} aria-label={editing?'Move trophy case':`Open trophy cabinet, ${awards.length} rewards`} onClick={onOpen} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onOpen?.()}}} className="room-cabinet-target" data-wall={wall}><title>{editing?'Move trophy case':'Open your trophy cabinet'}</title>
+  <polygon points={points([at(0,0),at(W,0),[at(W,0)[0]+depth,at(W,0)[1]-14.95],[ax+depth,ay-14.95]])} fill="#655342" opacity=".15"/>
+  <polygon points={points([a,b,[b[0]+depth,b[1]-14.95],[a[0]+depth,a[1]-14.95]])} fill="#d8b88e" stroke="#9d7956" strokeWidth="1"/>
+  <polygon points={points([c,d,[d[0]+depth,d[1]-14.95],[c[0]+depth,c[1]-14.95]])} fill={left?'#9b7957':'#ac8861'} stroke="#927050" strokeWidth="1"/>
+  <g transform={`matrix(1 ${slope} 0 1 ${ax} ${ay})`}>
+   <rect y={-H} width={W} height={H} rx="2" fill="#bc986d" stroke="#927050" strokeWidth="1"/>
+   <rect x="6" y="-137" width="72" height="126" fill="#e0d2b6"/>
+   <svg x="6" y="-137" width="72" height="126" viewBox={`0 0 300 ${layout.height}`} preserveAspectRatio="none" className="room-cabinet-layout" overflow="hidden">
+    {layout.shelves.map((y,i)=><rect key={i} x="0" y={y} width="300" height="5" fill="#ad895e"/>)}
+    {layout.items.map(item=>{const t=awards[item.index];return <svg key={item.key} x={item.x-item.w/2} y={item.y-item.h} width={item.w} height={item.h} viewBox={`0 0 ${item.w} ${item.h}`} overflow="visible" data-reward-id={t.id} data-shelf={item.shelf}>{t.kind==='poker_bank'?<ChipStackArt layers={item.layers} value={item.value} color={item.color} ink={item.ink}/>:<TrophyArt kind={trophyKind(t.mode)} palette={palette} appearance={t}/>}</svg>})}
+    {!awards.length&&<text x="150" y={layout.height/2} textAnchor="middle" fill="#8f7c62" fontSize="20">Your keepsakes</text>}
+    <rect width="300" height={layout.height} fill="#f6ffff" opacity=".12"/>
+    {awards.filter(t=>t.kind==='glass_sticker'&&t.placement).map((t,i)=><g key={t.id||i} transform={`translate(${t.placement.x*3} ${t.placement.y*layout.height/100}) rotate(${t.placement.angle||0})`} data-glass-sticker={t.id}><svg x="-19" y="-19" width="38" height="38"><StickerArt design={t.design}/></svg></g>)}
+   </svg>
+   <path d="M42-137V-11" stroke="#b5966f" strokeWidth="1"/><path d="m10-133 20 0-20 70m37-70 20 0-25 75" fill="#fff" opacity=".14"/><circle cx="38" cy="-73" r="1.5" fill="#a77d46"/><circle cx="46" cy="-73" r="1.5" fill="#a77d46"/>
+   <rect x="3" y="-8" width="78" height="6" fill="#a6825d"/>
+  </g>
  </g>
 }

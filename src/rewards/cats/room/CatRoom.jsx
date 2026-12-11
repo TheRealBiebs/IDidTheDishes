@@ -1,6 +1,7 @@
 import {useCallback,useEffect,useRef,useState} from 'react'
 import {rpc} from '../../../api'
 import TrophyCase from '../../TrophyCase'
+import {roomTrophies} from '../../trophy-layout'
 import {catDaylight,catProgress} from '../progress'
 import {catType} from '../catalog'
 import CatArt from '../CatArt'
@@ -37,7 +38,7 @@ export default function CatRoom({household,currentUser,revision,companion,now=ne
  const night=catDaylight(now,room?.timezone||household.timezone).night,owned=new Set(room?.inventory||[]),canEdit=room?.can_edit&&visitor===currentUser
  function change(value){setLayout(value);setDirty(true);setError('');setNotice('')}
  function selectItem(id){setSelected(id);const position=id==='cabinet'?roomCabinet(layout):layout.items.find(i=>i.id===id);if(position){setColumn(position.x+1);setRow(position.y+1)}}
- function showCabinet(){selectItem('cabinet');const c=roomCabinet(layout);try{change(placeRoomItem(layout,'cabinet',c.x,c.y));setNotice('Trophy case restored. Save your room to keep it.')}catch(e){setError('The old spot is occupied. Choose an open spot for the trophy case, then save your room.')}}
+ function showCabinet(){selectItem('cabinet');const c=roomCabinet(layout);try{change(placeRoomItem(layout,'cabinet',c.x,c.y));setNotice('Trophy case restored. Save your room to keep it.')}catch(e){setError(e.message+' Choose an open wall tile for the trophy case, then save your room.')}}
  function place(x,y){if(busy)return;if(!selected){setNotice('Choose a piece of furniture below, then tap an open floor tile.');return}try{change(placeRoomItem(layout,selected,x,y));setColumn(x+1);setRow(y+1);setNotice((selected==='cabinet'?'Trophy case':roomItem(selected)?.name)+' placed. Save your room to keep it.')}catch(e){setError(e.message)}}
  async function save(){const key=identity;setBusy(true);setError('');try{const value=await rpc('save_cat_room',{p_household:household.id,p_version:room.version,p_layout:layout});if(identityRef.current===key){accept(value);setEditing(false);setSelected('');setNotice('Room saved.')}}catch(e){if(identityRef.current===key)setError(e.message)}finally{if(identityRef.current===key)setBusy(false)}}
  async function choose(item){
@@ -67,7 +68,7 @@ export default function CatRoom({household,currentUser,revision,companion,now=ne
   {notice&&<p className="room-status" role="status">{notice}</p>}{error&&<div className="room-error" role="alert"><p>{error}</p><button className="text-button" disabled={busy} onClick={()=>setRetry(n=>n+1)}>{dirty?'Discard changes & reload room':'Retry room'}</button></div>}
   {room&&cats.length>0&&<details className="room-residents"><summary>The residents ({cats.length})</summary><div>{cats.map(c=><button key={c.id} type="button" onClick={()=>setCat(c)}><CatArt type={c.variant} sleeping={c.sleeping}/><span>{c.cat_name||catType(c.variant)[0]}<small>{c.earned?'Adopted '+(c.won_on||''):'This week’s companion'}</small></span></button>)}</div></details>}
   {expanded&&<RoomDialog title={visitor===currentUser?'My cat room':`${room.name}’s room`} onClose={()=>setExpanded(false)} wide>{scene()}</RoomDialog>}
-  {cabinet&&<RoomDialog title="Trophy cabinet" onClose={()=>setCabinet(false)}><TrophyCase name={room.name} trophies={room.trophies} hideName/></RoomDialog>}
+  {cabinet&&<RoomDialog title="Trophy cabinet" onClose={()=>setCabinet(false)}><TrophyCase name={room.name} trophies={roomTrophies(room.trophies)} hideName/></RoomDialog>}
   {cat&&<RoomDialog title={cat.cat_name||catType(cat.variant)[0]} onClose={()=>setCat(null)}><div className="room-cat-details"><CatArt type={cat.variant} sleeping={cat.sleeping}/><p>{catType(cat.variant)[0]} · {cat.earned?'Adopted companion':'This week’s companion'}</p>{cat.won_on&&<p>Adopted {cat.won_on} · {cat.points??0} points · {cat.satisfied_days??cat.required_days??7} satisfied days</p>}{!cat.earned&&<p>Complete your daily care goals to make this cat a permanent resident.</p>}</div></RoomDialog>}
  </section>
 }

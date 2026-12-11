@@ -3,6 +3,8 @@ export const TROPHY_SHELVES=[330,220,110]
 export const TROPHY_CAPACITY=15
 export const MAX_VISIBLE_TROPHIES=75
 export const trophyKind=mode=>['stars','parents'].includes(mode)?'stars':mode==='cats'?'cats':mode==='poker'?'poker':'wizard'
+export const displayTrophies=rows=>rows.filter(t=>trophyKind(t.mode)==='poker'?t.kind==='poker_bank'&&Number(t.bank_total)>0:trophyKind(t.mode)==='stars'?t.kind==='glass_sticker':true)
+export const roomTrophies=rows=>displayTrophies(rows).filter(t=>trophyKind(t.mode)!=='cats')
 export const trophyWord=mode=>({wizard:'cup',poker:'chip stack',cats:'sleeping cat',stars:'glass sticker'})[trophyKind(mode)]
 export const cabinetStage=total=>total===0?'empty':total<=5?'starting':total<=15?'filling':total<=30?'crowded':'overstuffed'
 export function chipPileParts(total,limit=75){
