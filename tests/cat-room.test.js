@@ -1,7 +1,34 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {ROOM_CATALOG,STARTER_LAYOUT,STYLE_CATEGORIES} from '../src/rewards/cats/room/catalog.js'
-import {project,placeRoomItem,openCells,roomPath,roomCats,cabinetCell,createRoomActors,advanceRoomActors,actorPosition} from '../src/rewards/cats/room/room-logic.js'
+import {project,placeRoomItem,openCells,roomPath,roomCats,cabinetCell,roomCabinet,createRoomActors,advanceRoomActors,actorPosition} from '../src/rewards/cats/room/room-logic.js'
+
+test('a moved trophy case reserves its whole footprint and releases its old corner',()=>{
+ const original=structuredClone(STARTER_LAYOUT),next=placeRoomItem(original,'cabinet',3,3)
+ assert.deepEqual(roomCabinet(original),{x:0,y:0,hidden:false})
+ assert.ok(openCells(next.items,next.cabinet).some(p=>p.x===0&&p.y===0))
+ for(const [x,y] of [[3,3],[4,3],[3,4]])assert.throws(()=>placeRoomItem(next,'sofa-sage',x,y))
+ assert.throws(()=>placeRoomItem(original,'cabinet',0,3)) // Footprint overlaps the box.
+ for(const [x,y] of [[7,0],[0,7],[-1,2],[2.5,2]])assert.throws(()=>placeRoomItem(original,'cabinet',x,y))
+ const path=roomPath({x:2,y:3},{x:5,y:3},next.items,next.cabinet)
+ assert.ok(path.length);assert.ok(path.every(p=>!cabinetCell(p.x,p.y,next.cabinet)))
+ assert.deepEqual(original,STARTER_LAYOUT)
+})
+
+test('hiding a case frees its floor and restoring it cannot cover furniture',()=>{
+ const hidden={...structuredClone(STARTER_LAYOUT),cabinet:{x:0,y:0,hidden:true}}
+ assert.ok(openCells(hidden.items,hidden.cabinet).some(p=>p.x===0&&p.y===0))
+ assert.ok(roomPath({x:0,y:0},{x:2,y:0},hidden.items,hidden.cabinet).length)
+ const occupied=placeRoomItem(hidden,'sofa-sage',0,0)
+ assert.throws(()=>placeRoomItem(occupied,'cabinet',0,0))
+ const restored=placeRoomItem(occupied,'cabinet',4,4)
+ assert.equal(restored.cabinet.hidden,false)
+ let actors=createRoomActors([{id:'cat',sleeping:false}],restored.items,restored.cabinet)
+ for(let i=0;i<40;i++){
+  actors=advanceRoomActors(actors,[{id:'cat',sleeping:false}],restored.items,i,restored.cabinet)
+  assert.ok(actors.every(a=>!cabinetCell(a.x,a.y,restored.cabinet)&&a.path.every(p=>!cabinetCell(p.x,p.y,restored.cabinet))))
+ }
+})
 
 test('room catalog offers every requested category and a usable free starter room',()=>{
  assert.equal(new Set(ROOM_CATALOG.map(i=>i.id)).size,ROOM_CATALOG.length)
