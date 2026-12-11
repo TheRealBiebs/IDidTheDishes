@@ -45,6 +45,19 @@
                 <data android:scheme="https" android:host="therealbiebs.github.io" android:pathPrefix="/IDidTheDishes/" />
             </intent-filter>
 
+            <intent-filter>
+                <action android:name="android.nfc.action.NDEF_DISCOVERED" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="https" android:host="chip-in.homes" android:path="/" />
+                <data android:scheme="https" android:host="www.chip-in.homes" android:path="/" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="chip-in.homes" android:path="/" />
+                <data android:scheme="https" android:host="www.chip-in.homes" android:path="/" />
+            </intent-filter>
         </activity>
 
         <provider

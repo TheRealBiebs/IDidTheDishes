@@ -1,6 +1,7 @@
 import { App } from '@capacitor/app'
 import { Browser } from '@capacitor/browser'
-import { DishesNative, isNative, publicRoot, stickerToken } from './native'
+import { DishesNative, isNative, stickerToken } from './native'
+import { isAppUrl } from './site-urls'
 import { supabase } from './supabase'
 import { initializeNativePush } from './native-push'
 
@@ -23,8 +24,7 @@ async function handleUrl(value) {
       await Browser.close().catch(() => {})
       return
     }
-    const root = new URL(publicRoot)
-    if (url.origin !== root.origin || url.pathname !== root.pathname) return
+    if (!isAppUrl(value)) return
     const token = stickerToken(value)
     if (scanHandler && token) { scanHandler(token); return }
     const target = new URL(location.href); target.search = ''; target.hash = ''

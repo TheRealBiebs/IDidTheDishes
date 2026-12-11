@@ -2,7 +2,7 @@ import {useEffect,useRef} from 'react'
 import './welcome.css'
 
 const root=import.meta.env.BASE_URL,app=root,assets=root+'marketing/'
-export const WELCOME_URL='https://therealbiebs.github.io/IDidTheDishes/?view=welcome'
+export const WELCOME_URL='https://chip-in.homes/?view=welcome'
 const stories=[
  {title:'For bickering couples',color:'coral',quotes:[['“I won the house cup every week so far... which I guess kinda makes me the loser, huh”','Andrew'],['“I actually really wanted those trophies, but he keeps bogarting all the chores.”','Mia']]},
  {title:'For stubborn roommates',color:'yellow',quotes:[['“Taking the garbage out is one of those things we both would wait to do, see who would cave first”','Morgan'],['“Now I’m taking out the trash twice a day to feed my gambling addiction.”','Steph']]},

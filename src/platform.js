@@ -1,13 +1,14 @@
 import { isStandalone } from './pwa'
 import { rpc } from './api'
 import config from './push-config.json'
-import { isNative, DishesNative, publicRoot } from './native'
+import { isNative, DishesNative, publicRoot, stickerToken } from './native'
+import { chipUrl } from './site-urls'
 import { setNativeScanHandler } from './native-lifecycle'
 import { enableNativePush, disableNativePush, hasNativePush } from './native-push'
 
 export const siteRoot = () => isNative ? publicRoot : new URL(import.meta.env.BASE_URL, location.href).href
-export const tagLink = token => `${siteRoot()}?tag=${encodeURIComponent(token)}`
-export const inviteLink = code => `${siteRoot()}?invite=${encodeURIComponent(code)}`
+export const tagLink = chipUrl
+export const inviteLink = code => `${publicRoot}?invite=${encodeURIComponent(code)}`
 
 // Browser adapter. Future native NFC/push adapters can use the same API contracts.
 export async function writeSticker(token, signal) {
@@ -37,9 +38,7 @@ export async function scanSticker(onToken, signal) {
     for (const record of event.message.records) {
       if (record.recordType !== 'url') continue
       try {
-        const url = new URL(new TextDecoder(record.encoding || 'utf-8').decode(record.data))
-        if (url.origin !== location.origin || url.pathname !== new URL(siteRoot()).pathname) continue
-        const token = url.searchParams.get('tag')
+        const token = stickerToken(new TextDecoder(record.encoding || 'utf-8').decode(record.data))
         if (token) { onToken(token); return }
       } catch { /* Ignore unrelated stickers. */ }
     }

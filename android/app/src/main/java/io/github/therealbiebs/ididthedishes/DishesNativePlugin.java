@@ -59,8 +59,9 @@ public class DishesNativePlugin extends Plugin implements NfcAdapter.ReaderCallb
     }
     private boolean validSticker(Uri uri) {
         return uri != null && "https".equals(uri.getScheme()) &&
-            "therealbiebs.github.io".equals(uri.getHost()) && uri.getPort() == -1 &&
-            "/IDidTheDishes/".equals(uri.getPath()) &&
+            uri.getPort() == -1 && uri.getUserInfo() == null &&
+            (("therealbiebs.github.io".equals(uri.getHost()) && "/IDidTheDishes/".equals(uri.getPath())) ||
+             (("chip-in.homes".equals(uri.getHost()) || "www.chip-in.homes".equals(uri.getHost())) && "/".equals(uri.getPath()))) &&
             uri.getQueryParameter("tag") != null && uri.getQueryParameter("tag").matches(
                 "(?i)[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}");
     }
