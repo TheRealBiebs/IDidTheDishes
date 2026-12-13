@@ -1,6 +1,7 @@
 import { useEffect,useRef,useState } from 'react'
 import { rpc } from './api'
 import { supabase } from './supabase'
+import AdminCompletion from './AdminCompletion'
 import './chore-social.css'
 
 export default function ChoreSocial({completionId}) {
@@ -34,6 +35,7 @@ export default function ChoreSocial({completionId}) {
   async function comment(e){e.preventDefault();const clean=body.trim();if(!clean||busy)return;if(pending.current?.body!==clean)pending.current={body:clean,id:crypto.randomUUID()};setBusy(true);setError('');try{await rpc('add_chore_comment',{p_completion:completionId,p_body:clean,p_request:pending.current.id});setBody('');pending.current=null;setOffset(0);setRevision(n=>n+1)}catch(e){setError(e.message)}finally{setBusy(false)}}
   if(removed)return <p role="status">This completion and its points were removed.</p>
   return <section className="chore-social" aria-label="Comments and likes">
+    {data?.can_administer&&<AdminCompletion key={completionId} completion={data.completion} timezone={data.timezone} today={data.today} onSaved={completion=>{setData(d=>({...d,completion}));setRevision(n=>n+1)}} onRemoved={()=>setRemoved(true)}/>}
     <h3>Comments & likes</h3>
     {data&&<><div className="chore-social-actions"><button type="button" className="button secondary" aria-pressed={data.liked_by_me} disabled={busy||loading} onClick={like}>{data.liked_by_me?'♥ Liked':'♡ Like'}</button><span>{data.likes_count} {data.likes_count===1?'like':'likes'}</span></div>{data.liked_by.length>0&&<p className="social-liked-by">Liked by {data.liked_by.join(', ')}{data.likes_count>data.liked_by.length?` and ${data.likes_count-data.liked_by.length} others`:''}.</p>}
       <div className="chore-refutations">{(data.refutations||[]).map(refutation=><section className="chore-refutation" key={refutation.id}>

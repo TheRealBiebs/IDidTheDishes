@@ -4,7 +4,7 @@ import {rpc} from '../api'
 import {tutorialSteps,tutorialStepIndex,tutorialPlacement} from './steps'
 import './tutorial.css'
 
-const TAB_NAMES={dashboard:'Overview',chores:'Chores',household:'Household',notifications:'Updates',community:'Leaderboard',workshop:'Workshop'}
+const TAB_NAMES={dashboard:'Overview',chores:'Chores',household:'Household',notifications:'History',community:'Leaderboard',workshop:'Workshop'}
 const viewport=()=>({width:window.innerWidth,height:window.visualViewport?.height||window.innerHeight})
 const visibleTarget=selectors=>selectors.flatMap(selector=>[...document.querySelectorAll(selector)]).find(node=>{const rect=node.getBoundingClientRect();return rect.width>0&&rect.height>0&&getComputedStyle(node).visibility!=='hidden'})
 
