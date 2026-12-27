@@ -36,7 +36,7 @@ GitHub Actions also builds and runs Android lint on each relevant push. It cache
 - Email sign-up/reset still need the previously deferred SMTP setup. Google sign-in does not require SMTP.
 - NFC and Google return behavior need testing on your physical phone; a CI build cannot verify its hardware.
 
-The React UI and backend remain reusable for a future Capacitor iOS project. Building/signing iOS later requires macOS/Xcode and Apple's device provisioning.
+For the iPhone app, see [IOS.md](IOS.md).
 
 ## Firebase configuration
 

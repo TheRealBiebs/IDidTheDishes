@@ -1,7 +1,7 @@
 import { isStandalone } from './pwa'
 import { rpc } from './api'
 import config from './push-config.json'
-import { isNative, DishesNative, publicRoot, stickerToken } from './native'
+import { isIOS, isNative, DishesNative, publicRoot, stickerToken } from './native'
 import { chipUrl } from './site-urls'
 import { setNativeScanHandler } from './native-lifecycle'
 import { enableNativePush, disableNativePush, hasNativePush } from './native-push'
@@ -29,6 +29,8 @@ export async function scanSticker(onToken, signal) {
     if (signal?.aborted) return
     setNativeScanHandler(onToken)
     signal?.addEventListener('abort', () => setNativeScanHandler(null), { once: true })
+    // iOS reads stickers itself and hands the app their link.
+    if (isIOS) return
     try { await DishesNative.checkNfc() } catch (error) { setNativeScanHandler(null); throw error }
     return
   }
@@ -48,6 +50,7 @@ export async function scanSticker(onToken, signal) {
 }
 
 export async function enablePush() {
+  if (isIOS) throw new Error('Phone notifications are not available in the iPhone app yet.')
   if (isNative) return enableNativePush()
   const appleMobile=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)
   if(appleMobile&&!isStandalone())throw new Error('Add Chip In to your Home Screen, open it from its icon, then enable notifications here.')
@@ -69,6 +72,7 @@ export async function enablePush() {
 }
 
 export async function disablePush() {
+  if (isIOS) return
   if (isNative) return disableNativePush()
   const registration = await navigator.serviceWorker?.getRegistration(import.meta.env.BASE_URL)
   const subscription = await registration?.pushManager.getSubscription()
@@ -79,6 +83,7 @@ export async function disablePush() {
 }
 
 export async function hasPush(userId, supabase) {
+  if (isIOS) return false
   if (isNative) return hasNativePush(userId)
   const registration = await navigator.serviceWorker?.getRegistration(import.meta.env.BASE_URL)
   const subscription = await registration?.pushManager.getSubscription()

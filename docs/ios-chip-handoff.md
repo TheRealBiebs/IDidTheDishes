@@ -8,7 +8,7 @@ The copy/paste chip-link handoff has been removed from Overview and scan pages. 
 
 Non-auth preferences and retry metadata fall back to page memory if browser storage is blocked. Supabase already uses memory storage when localStorage is unavailable. Memory-only sessions/metadata cannot survive a page exit or full OAuth redirect. There is no promise of persistent login in private browsing.
 
-The manifest requests `launch_handler.client_mode: navigate-existing` for supporting browsers. Safari does not support this field, so it cannot force NFC links into the installed iPhone PWA or reuse a Safari private tab. Safari and the installed PWA may have separate sign-ins. A future native iPhone app with associated HTTPS links can provide a different launch path; none is implemented here.
+The manifest requests `launch_handler.client_mode: navigate-existing` for supporting browsers. Safari does not support this field, so it cannot force NFC links into the installed iPhone PWA or reuse a Safari private tab. Safari and the installed PWA may have separate sign-ins. The native iPhone app uses associated HTTPS links instead; see [IOS.md](../IOS.md).
 
 Sources: [Chrome launch handler documentation](https://developer.chrome.com/docs/web-platform/launch-handler), [MDN browser compatibility data](https://github.com/mdn/browser-compat-data/blob/main/manifests/webapp/launch_handler.json).
 

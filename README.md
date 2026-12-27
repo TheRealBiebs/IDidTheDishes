@@ -4,6 +4,8 @@ A mobile-friendly household chore app using React, Supabase, and GitHub Pages.
 
 Android app: see [ANDROID.md](ANDROID.md) for installing the APK, native NFC, and Android Studio development.
 
+iPhone app: see [IOS.md](IOS.md) for building it, sticker scanning, and release setup.
+
 Household themes and rewards: see [REWARD-SYSTEMS.md](REWARD-SYSTEMS.md) for paired experiences and optional team scoring.
 
 Chore configuration includes signed **Point adjustments** for Shabbily, Good enough, To perfection, Quick maintenance, Standard, and Nightmare / disaster area. All default to zero. The selected quality and starting-condition adjustments combine with the base reward, with a minimum total of zero. For example, base 10 + perfection 5 + nightmare 8 awards 23 points. Leaving traits unselected adds nothing.
@@ -183,9 +185,9 @@ Only the original doer can resolve a refutation. Mark redone keeps the existing 
 
 Apply `supabase/chore-refutations.sql` after chore conversations. The hosted project applied the schema, resolution logic, and thread/scan integration as three smaller migrations. `supabase/verify-chore-refutations.sql` covers both resolution paths, authorization, duplicate requests, periodic quota release, removed-scan replay denial, archived score correction, and household deletion using rolled-back fixtures.
 
-## Future Android and iPhone apps
+## Android and iPhone apps
 
-The Capacitor Android project is included; see [ANDROID.md](ANDROID.md). The React frontend and Supabase APIs can also be reused for a future iOS project. Building and signing iOS requires macOS/Xcode and Apple provisioning. No iOS packaging is included yet.
+The Capacitor Android project is included; see [ANDROID.md](ANDROID.md). The Capacitor iOS project is also included; see [IOS.md](IOS.md). Building and signing iOS requires macOS/Xcode and Apple provisioning.
 
 ## Verification
 
