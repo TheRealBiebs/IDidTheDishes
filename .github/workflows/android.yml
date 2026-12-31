@@ -1,8 +1,10 @@
 name: Build Android APK
 on:
+  pull_request:
+    branches: [main]
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, 'review/**']
     paths: ['src/**', 'public/**', 'android/**', 'package*.json', 'capacitor.config.json', 'vite.config.js', 'index.html', '.github/workflows/android.yml']
 permissions:
   contents: read

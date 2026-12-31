@@ -1,12 +1,13 @@
 import {FeedbackInbox} from '../Feedback'
 import { useEffect,useRef,useState } from 'react'
 import { rpc } from '../api'
-import { isNative } from '../native'
+import { isIOS, isNative } from '../native'
 import { scanSticker } from '../platform'
 import { setNativeScanHandler } from '../native-lifecycle'
 import { writeIssuedSticker } from './provisioning'
 import { runContinuousWriter } from './continuous-writer'
 
+const canWrite=isNative&&!isIOS
 export default function TagWorkshop(){
   const [message,setMessage]=useState(''),[error,setError]=useState(''),[lock,setLock]=useState(false),[confirmed,setConfirmed]=useState(false),[running,setRunning]=useState(false),[count,setCount]=useState(0),[lastResult,setLastResult]=useState(''),[recovering,setRecovering]=useState(false)
   const controller=useRef(null),pending=useRef(null),mounted=useRef(true),working=useRef(false)
@@ -40,17 +41,17 @@ export default function TagWorkshop(){
     <div className="page-heading"><div><h1>Tag workshop</h1></div></div>
     <section className="panel workshop-panel">
       <h2>Writing mode</h2>
-      <p>{isNative?'Turn on writing mode, then tap blank stickers one after another. Each gets a unique URL. Existing content is never overwritten.':'Open the Android app to turn on writing mode and prepare NFC stickers.'}</p>
+      <p>{canWrite?'Turn on writing mode, then tap blank stickers one after another. Each gets a unique URL. Existing content is never overwritten.':'Open the Android app to turn on writing mode and prepare NFC stickers.'}</p>
       <label className="check-label"><input type="checkbox" checked={lock} disabled={disabled} onChange={e=>{setLock(e.target.checked);setConfirmed(false)}}/>Permanently lock each sticker after verification</label>
       {lock&&<label className="check-label irreversible-lock"><input type="checkbox" checked={confirmed} disabled={disabled} onChange={e=>setConfirmed(e.target.checked)}/>I understand locking is irreversible. Household assignments can still change without rewriting the URL.</label>}
       {running||recovering
         ?<button className="button secondary full" onClick={()=>controller.current?.abort()}>{recovering?'Cancel sticker search':'Stop writing'}</button>
-        :<button className="button full" disabled={!isNative||(lock&&!confirmed)} onClick={start}>Start writing</button>}
+        :<button className="button full" disabled={!canWrite||(lock&&!confirmed)} onClick={start}>Start writing</button>}
       {message&&<p role="status" className="form-notice">{message}</p>}
       {lastResult&&<p className="form-notice">{lastResult}</p>}
       {error&&<p role="alert" className="form-error">{error}</p>}
       <p>{count} sticker{count===1?'':'s'} prepared this visit. Scan an unclaimed sticker later to choose a household chore and claim it.</p>
-      <button className="text-button" disabled={!isNative||disabled||(lock&&!confirmed)} onClick={findWritten}>Find a written sticker to verify</button>
+      <button className="text-button" disabled={!canWrite||disabled||(lock&&!confirmed)} onClick={findWritten}>Find a written sticker to verify</button>
     </section>
     <FeedbackInbox/>
   </>

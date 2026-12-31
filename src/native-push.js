@@ -1,5 +1,5 @@
 import { PushNotifications } from '@capacitor/push-notifications'
-import { isNative, nativeStorage, ChipInNative } from './native'
+import { isIOS, isNative, nativeStorage, ChipInNative } from './native'
 import { supabase } from './supabase'
 import { rpc } from './api'
 
@@ -27,7 +27,7 @@ async function saveToken(token) {
 }
 
 export function initializeNativePush(openUrl) {
-  if (!isNative) return Promise.resolve()
+  if (!isNative || isIOS) return Promise.resolve()
   if (initialized) return initialized
   initialized = (async () => {
     await PushNotifications.addListener('registration', ({ value }) => {

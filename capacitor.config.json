@@ -5,6 +5,9 @@
   "android": {
     "allowMixedContent": false
   },
+  "ios": {
+    "includePlugins": ["@capacitor/app", "@capacitor/browser"]
+  },
   "plugins": {
     "SystemBars": {
       "insetsHandling": "css",
