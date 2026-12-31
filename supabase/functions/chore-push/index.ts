@@ -22,7 +22,7 @@ Deno.serve(async request => {
   if (!equal(supplied, secrets.dishes_push_webhook)) return json({ error: 'Unauthorized' }, 401)
   const { data: jobs, error } = await db.rpc('claim_push_jobs')
   if (error) return json({ error: 'Unable to claim notification jobs' }, 500)
-  if (secrets.dishes_vapid_public && secrets.dishes_vapid_private) webpush.setVapidDetails('https://therealbiebs.github.io/IDidTheDishes/', secrets.dishes_vapid_public, secrets.dishes_vapid_private)
+  if (secrets.dishes_vapid_public && secrets.dishes_vapid_private) webpush.setVapidDetails('https://chip-in.homes/', secrets.dishes_vapid_public, secrets.dishes_vapid_private)
   const results = await Promise.all(jobs.map(async (job: any) => {
     let success = false, expired = false, message = ''
     try {
@@ -37,7 +37,7 @@ Deno.serve(async request => {
       } else {
       const endpoint = new URL(job.subscription.endpoint)
       if (endpoint.protocol !== 'https:' || !allowedHosts.test(endpoint.hostname) || endpoint.port || endpoint.username || endpoint.password) throw new Error('Unsupported push endpoint')
-      const payload = JSON.stringify({ title: 'Chip In', body: job.message, id: job.notification_id, url: `https://therealbiebs.github.io/IDidTheDishes/?household=${job.household_id}&view=notifications${job.completion_id?'&completion='+encodeURIComponent(job.completion_id):''}` })
+      const payload = JSON.stringify({ title: 'Chip In', body: job.message, id: job.notification_id, url: `https://chip-in.homes/?household=${job.household_id}&view=notifications${job.completion_id?'&completion='+encodeURIComponent(job.completion_id):''}` })
       const details = webpush.generateRequestDetails(job.subscription, payload, { TTL: 3600, urgency: 'normal' })
       const response = await fetch(details.endpoint, { method: details.method, headers: details.headers, body: details.body, redirect: 'error', signal: AbortSignal.timeout(10000) })
       success = response.ok; expired = [404,410].includes(response.status)

@@ -1,4 +1,4 @@
--- IDidTheDishes application schema. Applied remotely with Supabase migrations.
+-- Chip In application schema. Applied remotely with Supabase migrations.
 -- Browser roles read through RLS; mutations use narrowly scoped RPCs.
 create schema if not exists app_private;
 revoke all on schema app_private from public, anon;

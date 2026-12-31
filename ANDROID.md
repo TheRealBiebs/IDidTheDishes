@@ -1,10 +1,10 @@
-# Android app
+# Chip In for Android
 
 The Android app bundles the React frontend with Capacitor 8 and uses the same Supabase backend as the website. It requires Android 7 or newer; NFC chores require an NFC-equipped phone with NFC switched on.
 
 ## Install on your phone
 
-Open the repository's **Actions → Build Android APK**. Select the latest successful run and download **IDidTheDishes-Android** from Artifacts. Unzip it, transfer `app-debug.apk` to your phone, open it and allow that browser/file manager to install unknown apps when Android asks. This is a debug build for personal testing.
+Open the repository's **Actions → Build Android APK**. Select the latest successful run and download **ChipIn-Android** from Artifacts. Unzip it, transfer `app-debug.apk` to your phone, open it and allow that browser/file manager to install unknown apps when Android asks. This is a debug build for personal testing.
 
 Sign in with Google. Supabase Auth's redirect allowlist must include `io.github.therealbiebs.ididthedishes://auth/callback`. No Google client secret belongs in the app.
 

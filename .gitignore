@@ -1,5 +1,7 @@
 node_modules/
 dist/
+outputs/
+work/
 .env
 .env.*
 !.env.example
@@ -11,4 +13,3 @@ dist/
 android/.idea/
 *-firebase-adminsdk-*.json
 *service-account*.json
-i-did-the-dishes-f2550-firebase-adminsdk-fbsvc-0cf94be6a3.json

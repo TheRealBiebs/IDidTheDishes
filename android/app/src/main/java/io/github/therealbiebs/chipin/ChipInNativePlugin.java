@@ -1,4 +1,4 @@
-package io.github.therealbiebs.ididthedishes;
+package io.github.therealbiebs.chipin;
 
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -26,8 +26,8 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.GCMParameterSpec;
 
 /** NFC is foreground-only; the OS handles launching us from URL stickers. */
-@CapacitorPlugin(name = "DishesNative")
-public class DishesNativePlugin extends Plugin implements NfcAdapter.ReaderCallback {
+@CapacitorPlugin(name = "ChipInNative")
+public class ChipInNativePlugin extends Plugin implements NfcAdapter.ReaderCallback {
     private NfcAdapter adapter;
     private PluginCall pendingWrite;
     private SharedPreferences storage;

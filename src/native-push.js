@@ -1,5 +1,5 @@
 import { PushNotifications } from '@capacitor/push-notifications'
-import { isNative, nativeStorage, DishesNative } from './native'
+import { isNative, nativeStorage, ChipInNative } from './native'
 import { supabase } from './supabase'
 import { rpc } from './api'
 
@@ -93,7 +93,7 @@ export async function disableNativePush() {
   if (pending) { const p = pending; pending = null; p.reject(new Error('Notification registration cancelled.')) }
   // Capacitor's unregister resolves before Firebase finishes deleting the token.
   // Wait for deletion before another account can register this device.
-  await DishesNative.unregisterPush()
+  await ChipInNative.unregisterPush()
   await PushNotifications.removeAllDeliveredNotifications()
   if (state?.token) await rpc('remove_subscription', { p_endpoint: `fcm:${state.token}` })
 }

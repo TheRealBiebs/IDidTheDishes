@@ -1,6 +1,6 @@
 import { App } from '@capacitor/app'
 import { Browser } from '@capacitor/browser'
-import { DishesNative, isNative, stickerToken } from './native'
+import { ChipInNative, isNative, stickerToken } from './native'
 import { isAppUrl } from './site-urls'
 import { supabase } from './supabase'
 import { initializeNativePush } from './native-push'
@@ -40,8 +40,8 @@ export async function initializeNative() {
   if (!isNative) return
   const pushReady = initializeNativePush(handleUrl).catch(error => report(error.message))
   await App.addListener('appUrlOpen', ({ url }) => handleUrl(url))
-  await DishesNative.addListener('tagScanned', ({ url }) => handleUrl(url))
-  await DishesNative.addListener('scanError', ({ message }) => report(message))
+  await ChipInNative.addListener('tagScanned', ({ url }) => handleUrl(url))
+  await ChipInNative.addListener('scanError', ({ message }) => report(message))
   await App.addListener('appStateChange', ({ isActive }) => {
     if (isActive) supabase.auth.startAutoRefresh(); else supabase.auth.stopAutoRefresh()
   })

@@ -1,5 +1,7 @@
 # Chip In
 
+Open [Chip In.code-workspace](Chip%20In.code-workspace) in VS Code. Run npm commands from this repository root. See [PROJECT-IDENTITY.md](PROJECT-IDENTITY.md) for the folder layout and the legacy identifiers retained for existing Android installs and stickers.
+
 A mobile-friendly household chore app using React, Supabase, and GitHub Pages.
 
 Android app: see [ANDROID.md](ANDROID.md) for installing the APK, native NFC, and Android Studio development.
@@ -18,7 +20,7 @@ Admins can also choose **Your household → Delete household** and type its exac
 
 Preloaded stickers: see [PRELOADED-STICKERS.md](PRELOADED-STICKERS.md) for the platform-admin workshop, optional permanent locking, household claims, release requests, and starter chores.
 
-Live: https://therealbiebs.github.io/IDidTheDishes/
+Live: https://chip-in.homes/
 
 ## Develop in VS Code
 
@@ -117,16 +119,16 @@ Notification jobs wake the sender immediately via `pg_net`; `pg_cron` retries pe
 
 ## Supabase setup and configuration
 
-Project: **IDidTheDishes** (`oqciivgizvuzuxxzhglq`) on the Free plan.
+Project: **Chip In** (`oqciivgizvuzuxxzhglq`) on the Free plan.
 
 The existing live project already has the schema, Realtime publication, Vault secrets, retry schedule, and Edge Function deployed. Do not rerun schema files against it.
 
-The SQL sources are `supabase/app-schema.sql`, `supabase/dashboard.sql`, and `supabase/push-hardening.sql`; Supabase migration history records the applied changes. The legacy `supabase/schema.sql` is only the old hello-world demo.
+The SQL sources are `supabase/app-schema.sql`, `supabase/dashboard.sql`, and `supabase/push-hardening.sql`; Supabase migration history records the applied changes. The legacy `supabase/starter-schema.sql` is only the legacy Chip In greeting demo.
 
 Auth URL configuration:
 
-- Site URL: `https://therealbiebs.github.io/IDidTheDishes/`
-- Allowed redirect: `https://therealbiebs.github.io/IDidTheDishes/`
+- Site URL: `https://chip-in.homes/`
+- Allowed redirects: `https://chip-in.homes/` and legacy `https://therealbiebs.github.io/IDidTheDishes/`
 - Development redirect: `http://127.0.0.1:5173/**`
 
 **Remaining setup: custom SMTP.** Supabase’s default mail service only delivers to project-team addresses and has a small rate limit. Configure custom SMTP under Supabase Auth before inviting ordinary household users; sign-up confirmations and password resets depend on it. Email confirmations remain enabled. See [Supabase SMTP setup](https://supabase.com/docs/guides/auth/auth-smtp).
@@ -309,7 +311,7 @@ Household admins configure **Random chore wheels** under Household settings → 
 Sticker Calendar uses 17 calendar sticker options instead of points, snapshots the selected sticker, and adds it to the calendar. Specific-chore cat care hides the random-chore entry and settings; the backend blocks new wheel submissions in that mode. Points-based cat care still accepts random chores. Existing standard-wheel clients use the same validation through the legacy RPC. Applied backend reference: supabase/configurable-unexpected-wheels.sql; rolled-back integration checks: tests/configurable-wheels.sql.
 
 
-Public welcome/marketing page: open ?view=welcome (for example http://127.0.0.1:5173/?view=welcome). The normal root remains the neutral login or signed-in app, and Android native startup stays in the app. The concise welcome page has three sections: the original hero, household testimonials (user-supplied quotes attributed to Andrew, Mia, Morgan, Steph, Callie and Taylor), and the admin quick start. It retains peel-and-stick felt Chore Chip guidance. The quick start has three steps; install instructions and the on-page QR card were removed. Direct PNG/SVG QR downloads remain in public/marketing/. Downloadable, verified QR files are in public/marketing/ and encode https://therealbiebs.github.io/IDidTheDishes/?view=welcome. The new page must be deployed before the production QR is shared. Asset provenance and final image-generation prompts: docs/marketing-assets.md.
+Public welcome/marketing page: open ?view=welcome (for example http://127.0.0.1:5173/?view=welcome). The normal root remains the neutral login or signed-in app, and Android native startup stays in the app. The concise welcome page has three sections: the original hero, household testimonials (user-supplied quotes attributed to Andrew, Mia, Morgan, Steph, Callie and Taylor), and the admin quick start. It retains peel-and-stick felt Chore Chip guidance. The quick start has three steps; install instructions and the on-page QR card were removed. Direct PNG/SVG QR downloads remain in public/marketing/. Downloadable, verified QR files are in public/marketing/ and encode https://chip-in.homes/?view=welcome. The public guide is available on the Chip In domain. Asset provenance and final image-generation prompts: docs/marketing-assets.md.
 
 Cozy Cats now displays a personal isometric room in Overview. Earned cats keep their names, breeds and award history as permanent residents alongside the current weekly companion. Cats reserve a station while approaching and using it: they eat at the placed food bowl, dig in the litter box and curl up on the actual bed. Only one cat occupies a bed at a time. Pause and reduced-motion support stop autonomous movement. Household members can visit one another’s rooms; only the owner can decorate. Daily care goals and weekly adoption requirements are unchanged. The standalone Overview/Hall of Fame trophy cases are hidden in cat mode; the cabinet inside each room opens the existing mixed reward display with cats excluded. Team trophies are shared into members’ cabinets while cats remain personal. Other modes and community sharing keep their existing displays.
 

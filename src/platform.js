@@ -1,7 +1,7 @@
 import { isStandalone } from './pwa'
 import { rpc } from './api'
 import config from './push-config.json'
-import { isNative, DishesNative, publicRoot, stickerToken } from './native'
+import { isNative, ChipInNative, publicRoot, stickerToken } from './native'
 import { chipUrl } from './site-urls'
 import { setNativeScanHandler } from './native-lifecycle'
 import { enableNativePush, disableNativePush, hasNativePush } from './native-push'
@@ -13,10 +13,10 @@ export const inviteLink = code => `${publicRoot}?invite=${encodeURIComponent(cod
 // Browser adapter. Future native NFC/push adapters can use the same API contracts.
 export async function writeSticker(token, signal) {
   if (isNative) {
-    const cancel = () => DishesNative.cancelWrite().catch(() => {})
+    const cancel = () => ChipInNative.cancelWrite().catch(() => {})
     if (signal?.aborted) throw new DOMException('Cancelled', 'AbortError')
     signal?.addEventListener('abort', cancel, { once: true })
-    try { await DishesNative.writeTag({ url: tagLink(token) }); return }
+    try { await ChipInNative.writeTag({ url: tagLink(token) }); return }
     finally { signal?.removeEventListener('abort', cancel) }
   }
   if (!('NDEFReader' in window)) throw new Error('Use an NFC-writing app to write the sticker link shown below. Browser writing requires a supported Android browser.')
@@ -29,7 +29,7 @@ export async function scanSticker(onToken, signal) {
     if (signal?.aborted) return
     setNativeScanHandler(onToken)
     signal?.addEventListener('abort', () => setNativeScanHandler(null), { once: true })
-    try { await DishesNative.checkNfc() } catch (error) { setNativeScanHandler(null); throw error }
+    try { await ChipInNative.checkNfc() } catch (error) { setNativeScanHandler(null); throw error }
     return
   }
   if (!('NDEFReader' in window)) throw new Error('Tap a programmed sticker with your phone. To set up a blank sticker on iPhone, copy its link into an NFC-writing app.')

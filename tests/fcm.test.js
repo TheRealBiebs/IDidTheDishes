@@ -43,7 +43,7 @@ test('signs OAuth assertion, coalesces authorization and sends background notifi
     assert.equal(message.android.notification.channel_id, 'chores')
     assert.equal(message.android.notification.tag, job.notification_id)
     const destination = new URL(message.data.url)
-    assert.equal(destination.origin, 'https://therealbiebs.github.io')
+    assert.equal(destination.origin, 'https://chip-in.homes')
     assert.equal(destination.searchParams.get('household'), job.household_id)
     assert.equal(destination.searchParams.get('view'), 'notifications')
     return response({ name: 'projects/fixture/messages/123' })

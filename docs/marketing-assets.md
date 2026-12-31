@@ -1,7 +1,7 @@
 # Chip In welcome page
 
 Public route: `?view=welcome`. On GitHub Pages the QR destination is:
-`https://therealbiebs.github.io/IDidTheDishes/?view=welcome`.
+`https://chip-in.homes/?view=welcome`.
 The ordinary root URL remains the app/login page. Native Android always opens the app, including if `view=welcome` is supplied. There are no sign-in requirements or household API calls for the welcome page. Deployment is required before sharing the production QR destination.
 
 The page has exactly three main sections: the original hero, household testimonials (Andrew/Mia, Morgan/Steph and Callie/Taylor, using user-supplied quotes), and the household admin quick start. The quick start has three steps: Create your Household, Select your Rewards, and Peel, stick, connect. The install panel and on-page QR sharing card have been removed; the QR PNG/SVG files remain downloadable directly. The hero and non-metal peel-and-stick felt guidance remain. Reduced-motion preferences disable animation. Generated images illustrate the felt-chip concept; they are not photographs of a manufactured product or customer endorsements. All current testimonial quotes and their names were supplied by the user; generated example copy has been replaced.

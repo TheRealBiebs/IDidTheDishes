@@ -1,0 +1,7 @@
+{
+  "folders": [{ "name": "Chip In", "path": "." }],
+  "settings": {
+    "search.exclude": { "**/outputs": true, "**/work/npm-cache": true, "**/outputs/relocation-backup": true },
+    "files.exclude": { "**/outputs/relocation-backup": true }
+  }
+}

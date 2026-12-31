@@ -6,7 +6,7 @@ create table if not exists public.greetings (
 
 alter table public.greetings enable row level security;
 
--- Visitors may read the hello-world greeting, but cannot change it.
+-- Visitors may read the Chip In starter greeting, but cannot change it.
 revoke all on table public.greetings from anon, authenticated;
 grant select on table public.greetings to anon, authenticated;
 
@@ -17,5 +17,5 @@ create policy "Public can read the greeting"
   using (true);
 
 insert into public.greetings (id, message)
-values (1, 'Hello, world.')
+values (1, 'Welcome to Chip In.')
 on conflict (id) do nothing;

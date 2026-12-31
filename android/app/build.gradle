@@ -1,7 +1,7 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace = "io.github.therealbiebs.ididthedishes"
+    namespace = "io.github.therealbiebs.chipin"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "io.github.therealbiebs.ididthedishes"
