@@ -6,7 +6,7 @@ export const WELCOME_URL='https://chip-in.homes/?view=welcome'
 const stories=[
  {title:'For bickering couples',color:'coral',quotes:[['“I won the house cup every week so far... which I guess kinda makes me the loser, huh”','Andrew'],['“I actually really wanted those trophies, but he keeps bogarting all the chores.”','Mia']]},
  {title:'For stubborn roommates',color:'yellow',quotes:[['“Taking the garbage out is one of those things we both would wait to do, see who would cave first”','Morgan'],['“Now I’m taking out the trash twice a day to feed my gambling addiction.”','Steph']]},
- {title:'For growing good habits',color:'green',quotes:[['“If I were crazy enough to let my kids have their own phones, they would probably love this shit. Maybe in a couple years.”','Callie'],['“This app is a vibe coded monstrosity, but it fucking works. I guarantee it”','Taylor']]},
+ {title:'For more family time',color:'green',quotes:[['“Chip In helped us share the chores without the constant back-and-forth. Now we spend less time sorting out housework and more time focusing on our children.”','Chuck & Reecy']]},
 ]
 function Arrow(){return <span aria-hidden="true">↗</span>}
 function Link({children,...props}){return <a className="mk-button" {...props}>{children}</a>}
